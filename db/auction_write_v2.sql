@@ -120,6 +120,7 @@ declare
   v_bad     text;
   v_items   jsonb;  -- lots to insert now (not saved, not deleted)
   v_ins     jsonb;  -- lots actually inserted by this call
+  v_txn_ids uuid[]; -- every lot id in the request
 begin
   if p_payload is null or jsonb_typeof(p_payload) <> 'array' or jsonb_array_length(p_payload) = 0 then
     raise exception 'AUCTION_VALIDATION: payload must be a non-empty array of auctions';
@@ -148,6 +149,13 @@ begin
            order by a.o)
     into v_payload
     from jsonb_array_elements(p_payload) with ordinality as a(obj, o);
+
+  -- The lot ids as a plain array. Lookups into auction_transaction filter on
+  -- `= any(v_txn_ids)` so the planner probes the pkey for just these rows;
+  -- a bare join to auction_v2_items() got a merge join that walked the whole
+  -- pkey (460k rows, ~9s on his).
+  select array_agg(i.auction_transaction_id) into v_txn_ids
+    from auction_v2_items(v_payload) i;
 
   -- ids must be unique within the request
   select string_agg(d.id::text, ', ') into v_bad
@@ -221,11 +229,12 @@ begin
   select string_agg(i.auction_transaction_id::text, ', ') into v_bad
     from auction_v2_items(v_payload) i
     join auction_transaction t on t.auction_transaction_id = i.auction_transaction_id
-   where t.auction_id is distinct from i.auction_id
-      or t.vyapari_id is distinct from i.vyapari_id
-      or t.quantity   is distinct from i.quantity
-      or t.rate       is distinct from i.rate
-      or coalesce(t.chungi, 0) <> i.chungi;
+   where t.auction_transaction_id = any(v_txn_ids)
+     and (t.auction_id is distinct from i.auction_id
+       or t.vyapari_id is distinct from i.vyapari_id
+       or t.quantity   is distinct from i.quantity
+       or t.rate       is distinct from i.rate
+       or coalesce(t.chungi, 0) <> i.chungi);
   if v_bad is not null then
     raise exception 'AUCTION_ID_CONFLICT: auctionTransactionId % is already saved with different values', v_bad;
   end if;
