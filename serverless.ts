@@ -67,7 +67,7 @@ const originsByStage: Record<string, string[]> = {
     // HMB crate app (Firebase Hosting site hmb-crate, project hmb-crate)
     'https://hmb-crate.web.app',
     'https://hmb-crate.firebaseapp.com',
-    "https://hmb-crate.make73.com/"
+    'https://hmb-crate.make73.com',
   ],
   his: [
     'https://cratehis.make73.com',
