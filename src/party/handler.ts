@@ -10,7 +10,12 @@ export const handler = async (event: APIGatewayProxyEventV2, context: Context) =
 
   // who: the device and the app (origin) behind every call
   logger.info('Request received', { method, path, deviceId: event.headers?.deviceid, origin: event.headers?.origin });
-  logger.info('Request payload', { body: event.body, query: event.queryStringParameters });
+  // a photo upload is ~30 KB of base64 — log its size, not the bytes
+  const isPhoto = path === '/party/photo';
+  logger.info('Request payload', {
+    body: isPhoto ? `<${event.body?.length ?? 0} chars>` : event.body,
+    query: event.queryStringParameters,
+  });
 
   try {
     const response = await route(event);

@@ -13,6 +13,7 @@ import {
   vasuliTransactionBodySchema,
   vasuliTransactionQuerySchema,
 } from './validation';
+import { deletePartyPhotoQuerySchema, uploadPartyPhotoBodySchema } from './photo.validation';
 
 export async function createParty(event: APIGatewayProxyEventV2) {
   try {
@@ -73,6 +74,28 @@ export async function validatePartyCode(event: APIGatewayProxyEventV2) {
     return success(result);
   } catch (e) {
     return handleError(e, 'Validate party code error');
+  }
+}
+
+// PUT /party/photo { partyId, image } → { partyId, photoUrl }
+export async function uploadPartyPhoto(event: APIGatewayProxyEventV2) {
+  try {
+    const body = validateBody(event, uploadPartyPhotoBodySchema);
+    logger.info('Upload party photo', { partyId: body.partyId, base64Length: body.image.length });
+    return success(await service.uploadPartyPhoto(body));
+  } catch (e) {
+    return handleError(e, 'Upload party photo error');
+  }
+}
+
+// DELETE /party/photo?partyId= → { partyId, photoUrl: null }
+export async function deletePartyPhoto(event: APIGatewayProxyEventV2) {
+  try {
+    const { partyId } = validateQuery(event, deletePartyPhotoQuerySchema);
+    logger.info('Delete party photo', { partyId });
+    return success(await service.deletePartyPhoto(partyId));
+  } catch (e) {
+    return handleError(e, 'Delete party photo error');
   }
 }
 

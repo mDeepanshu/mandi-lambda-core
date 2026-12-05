@@ -150,6 +150,8 @@ const serverlessConfiguration: AWS = {
         { httpApi: { path: '/party', method: 'patch' } },
         { httpApi: { path: '/party/{proxy+}', method: 'get' } },
         { httpApi: { path: '/party/{proxy+}', method: 'post' } },
+        { httpApi: { path: '/party/{proxy+}', method: 'put' } },
+        { httpApi: { path: '/party/{proxy+}', method: 'delete' } },
       ],
     },
     item: {
