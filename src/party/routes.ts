@@ -7,6 +7,8 @@ import {
   listAllParties,
   validatePartyCode,
   vasuliTransaction,
+  uploadPartyPhoto,
+  deletePartyPhoto,
 } from './controller';
 
 export async function route(event: APIGatewayProxyEventV2) {
@@ -35,6 +37,16 @@ export async function route(event: APIGatewayProxyEventV2) {
   // GET /party/validatePartyCode
   if (method === 'GET' && path === '/party/validatePartyCode') {
     return validatePartyCode(event);
+  }
+
+  // PUT /party/photo  { partyId, image }  (base64, phone-compressed)
+  if (method === 'PUT' && path === '/party/photo') {
+    return uploadPartyPhoto(event);
+  }
+
+  // DELETE /party/photo?partyId=123
+  if (method === 'DELETE' && path === '/party/photo') {
+    return deletePartyPhoto(event);
   }
 
   // POST /party/vasuliTrasaction
