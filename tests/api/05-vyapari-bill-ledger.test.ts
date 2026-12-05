@@ -172,16 +172,17 @@ describe('vyapari: query and body validation', () => {
     expect(r.status).toBe(400);
   });
 
-  // NotifyVasuliDto as the frontends send it. WhatsApp sending is retired:
-  // the endpoint only records the notified amount.
-  it('notify-vasuli accepts the frontend body and sends nothing', async () => {
+  // NotifyVasuliDto as the frontends send it. The endpoint records the notified
+  // amount and answers with the WhatsApp send result as a string — an error
+  // string here, since 9990000001 is not a real number / no token locally.
+  it('notify-vasuli accepts the frontend body and answers a result string', async () => {
     const s = await getSeed();
     const r = await api.post('/vyapari/notify-vasuli', {
       name: 'TEST_VYAPARI_AUTO_A', vyapariId: s.vyapariAId, idNo: '-', contact: '9990000001',
       message: '321', date: '04/11/2026', remark: '-', templateName: 'payment_receipt3',
     });
     expect(r.status).toBe(200);
-    expect(r.body.responseBody ?? null).toBeNull();
+    expect(typeof r.body.responseBody).toBe('string');
   });
 
   it('notify-vasuli without vyapariId (vasuli-list screen) still answers 200', async () => {

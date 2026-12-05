@@ -1,6 +1,7 @@
 import * as repo from './vyapari.repo';
 import { auditOwed, vyapariIdOfVasuli } from '../common/owed-audit';
 import { EditVasuliBodySchemaType, NotifyVasuliBodySchemaType } from './validation';
+import { sendWhatsAppTemplate } from './whatsapp';
 
 export const generateBill = (vyapariId: string, date: string) =>
   repo.generateBill(vyapariId, date);
@@ -37,12 +38,12 @@ export const editVasuli = (vasuli: EditVasuliBodySchemaType) =>
 export const getPendingVasuli = (showToday: boolean) =>
   repo.getPendingVasuli(showToday);
 
-// VyapariServiceImpl.notifyVasuli: remember what was notified. The old server
-// then sent a WhatsApp template; that feature is retired, so nothing is sent.
+// VyapariServiceImpl.notifyVasuli: remember what was notified, then send the
+// WhatsApp template. The answer is the send result as a string (see whatsapp.ts).
 export async function notifyVasuli(dto: NotifyVasuliBodySchemaType) {
   const amount = Number(dto.message);
   if (dto.vyapariId && dto.message != null && String(dto.message).trim() !== '' && Number.isFinite(amount)) {
     await repo.setLastNotifiedAmount(dto.vyapariId, amount);
   }
-  return null;
+  return sendWhatsAppTemplate(dto);
 }

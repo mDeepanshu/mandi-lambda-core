@@ -42,6 +42,15 @@ const stageArg = process.argv.includes('--stage')
   ? process.argv[process.argv.indexOf('--stage') + 1]
   : 'dev';
 
+// WhatsApp Cloud API credentials for /vyapari/notify-vasuli, from .env. Each
+// client can have its own sender (WHATSAPP_API_TOKEN_HIS / _HMB ...); the
+// unsuffixed name is the shared fallback. Unset = the endpoint answers with an
+// error string and sends nothing, so a stage without WhatsApp still deploys.
+const whatsappEnv = (name: string) => {
+  const staged = `${name}_${stageArg.toUpperCase()}`;
+  return process.env[staged] ?? fileEnv[staged] ?? process.env[name] ?? fileEnv[name] ?? '';
+};
+
 // Each list holds ONLY that client's own sites. A site in the other client's
 // list lets a mis-wired frontend read or write the wrong mandi's data with no
 // error, so never share an origin between hmb and his.
@@ -58,6 +67,7 @@ const originsByStage: Record<string, string[]> = {
     // HMB crate app (Firebase Hosting site hmb-crate, project hmb-crate)
     'https://hmb-crate.web.app',
     'https://hmb-crate.firebaseapp.com',
+    "https://hmb-crate.make73.com/"
   ],
   his: [
     'https://cratehis.make73.com',
@@ -190,6 +200,10 @@ const serverlessConfiguration: AWS = {
       // vyaparis) take ~2-5.6s on his; a cold DB cache hit the 6s default.
       // HTTP API caps integrations at 30s.
       timeout: 29,
+      environment: {
+        WHATSAPP_API_TOKEN: whatsappEnv('WHATSAPP_API_TOKEN'),
+        WHATSAPP_API_PHONE_CODE: whatsappEnv('WHATSAPP_API_PHONE_CODE'),
+      },
       events: [
         { httpApi: { path: '/vyapari/{proxy+}', method: 'get' } },
         { httpApi: { path: '/vyapari/{proxy+}', method: 'post' } },
