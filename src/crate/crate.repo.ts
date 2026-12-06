@@ -174,7 +174,9 @@ export async function editCrateAuctionEntry(p_payload: EditCrateAuctionEntryRequ
 }
 
 export async function editCrateEntry(p_payload: EditCrateEntryRequest) {
-    logger.debug('RPC: edit_crate_entry', { id: p_payload.id, crateId: p_payload.crate_id });
+    // Replaces this one entry with p_payload.crates (a split when there are
+    // several); no other row is touched — unlike editCrateSummary.
+    logger.debug('RPC: edit_crate_entry', { id: p_payload.id, lines: p_payload.crates.length });
     const { data, error } = await supabase
         .rpc('edit_crate_entry', {
             p_payload

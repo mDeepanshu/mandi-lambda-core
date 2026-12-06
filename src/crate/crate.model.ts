@@ -50,8 +50,11 @@ export interface EditCrateAuctionEntryRequest {
   count: number; // absolute new count; 0 deletes the entry
 }
 
+// The body may also be {id, crate_id, count}; validation normalizes it to this.
 export interface EditCrateEntryRequest {
   id: number; // crate_transaction row id: entries[].id from /crate/summary, or id from /crate/ledger
-  crate_id: number;
-  count: number; // absolute crate count, positive for returns too; 0 deletes the entry
+  // what the entry becomes: the first line keeps the entry's id, each further
+  // line is a new entry at the same time/auction. Counts are absolute and
+  // positive for returns too; 0-count lines are dropped, none left deletes it.
+  crates: CrateItem[];
 }

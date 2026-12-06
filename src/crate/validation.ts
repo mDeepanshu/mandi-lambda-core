@@ -88,6 +88,33 @@ export const editCrateAuctionEntryBodySchema = z
   })
   .passthrough();
 
-// same shape, but for any entry (manual or auction, issue or return)
-export const editCrateEntryBodySchema = editCrateAuctionEntryBodySchema;
+const crateEntryLineSchema = z.object({
+  crate_id: z.coerce.number().int().positive(),
+  // absolute count, positive for returns too; 0 drops the line
+  count: z.coerce.number().int().min(0).max(32767),
+});
+
+// Any entry (manual or auction, issue or return). Either {id, crate_id, count}
+// or {id, crates: [...]} to split the entry across crate types; normalized to
+// {id, crates} for the RPC.
+export const editCrateEntryBodySchema = z
+  .object({
+    id: z.coerce.number().int().positive(),
+    crate_id: z.coerce.number().int().positive().optional(),
+    count: z.coerce.number().int().min(0).max(32767).optional(),
+    crates: z.array(crateEntryLineSchema).min(1).optional(),
+  })
+  .passthrough()
+  .refine(
+    (b) => (b.crates !== undefined) !== (b.crate_id !== undefined || b.count !== undefined),
+    'Send either crates, or crate_id and count'
+  )
+  .refine(
+    (b) => b.crates !== undefined || (b.crate_id !== undefined && b.count !== undefined),
+    { message: 'crate_id and count are both required', path: ['crate_id'] }
+  )
+  .transform((b) => ({
+    id: b.id,
+    crates: b.crates ?? [{ crate_id: b.crate_id as number, count: b.count as number }],
+  }));
 
