@@ -51,7 +51,15 @@ export async function addAuction(
   });
 
   if (error) mapAuctionWriteError(error);
-  return data as AuctionCreateResult;
+  const result = data as AuctionCreateResult;
+  if (result?.cratesSkipped) {
+    // the sale is saved, but crates sent without a type were dropped
+    logger.warn('Auction crates skipped: no default crate (crate.is_default)', {
+      deviceId,
+      cratesSkipped: result.cratesSkipped,
+    });
+  }
+  return result;
 }
 
 export async function generateAuctionLedger(

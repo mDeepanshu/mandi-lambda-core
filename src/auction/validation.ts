@@ -20,6 +20,16 @@ const addAuctionTransactionSchema = z
     bags: optionalNumber,
     chungi: optionalNumber,
     crate_count: optionalNumber,
+    // crates issued with this line, one row each; no crate_id = the default
+    // crate. Replaces the auction-level crate_id x crate_count shape.
+    crates: z
+      .array(
+        z.object({
+          crate_id: z.coerce.number().int().positive().nullish(),
+          count: z.coerce.number().int().min(0).max(32767),
+        })
+      )
+      .optional(),
     bagWiseQuantity: z.array(z.coerce.number()).optional(),
   })
   .passthrough();

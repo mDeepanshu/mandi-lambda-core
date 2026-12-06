@@ -155,14 +155,23 @@ Payment/collection records from vyaparis.
 ### `crate`
 Crate (container) master.
 - `id` smallint PK (identity, unique), `crate_name` varchar, `total` smallint, `closing_amount` smallint
+- `is_default` boolean — at most one per client (his: HIS, hmb: HMB); used for
+  auction crates sent without a `crate_id`
 
 ### `crate_transaction`
 Movement of crates to/from vyaparis. **Append-only: one row per movement**
 (each manual issue/return line, each auction buyItem) — no unique key, no
-ON CONFLICT. Totals are always `SUM(crate_count)`; a single entry is edited or
-deleted by `id` (`PUT /crate/entry`). Do not reintroduce aggregation/upserts.
+ON CONFLICT. Totals are always `SUM(crate_count)`; a single entry is edited,
+split across crate types (`crates: [...]` — extra lines become new rows at the
+entry's time and auction link) or deleted by `id` (`PUT /crate/entry`). Do not
+reintroduce aggregation/upserts. `PUT /crate/summary` and `PUT /crate/vasuli`
+are day-total setters that collapse a type's manual rows into one — never use
+them to edit a single entry.
 - `id` bigint PK (identity, unique), `vyapari_id` → party, `crate_id` → crate
 - `crate_count` smallint (ISSUE positive, RETURN negative), `parent_id` text (auction_id; null = manual), `date` date
+- `auction_transaction_id` uuid — the auction line the crates came with (sent as
+  `buyItems[].crates` in `POST /auction`). **No foreign key on purpose:** auction
+  edits and deletes don't touch crate rows, which keep the old (stale) line id.
 - `txn_type` varchar — `ISSUE | RETURN` (default `'ISSUE'`)
 - `created_at` timestamptz (default `now()`) — when the entry was made; day-total edits keep the earliest
 

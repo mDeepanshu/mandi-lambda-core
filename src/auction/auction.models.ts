@@ -7,6 +7,9 @@ export interface AddAuctionTransactionDTO {
   bag?: number | null;
   chungi?: number | null;
   crate_count?: number | null;
+  // crates issued with this lot: one crate_transaction row per entry, linked to
+  // the lot by auction_transaction_id; no crate_id = the default crate
+  crates?: { crate_id?: number | null; count: number }[];
   bagWiseQuantity?: number[];
 }
 
@@ -39,6 +42,9 @@ export interface EditAuctionDTO {
 export interface AuctionCreateResult {
   created: number;
   alreadySaved: number;
+  // crate entries without a crate_id that were dropped because no crate is
+  // marked is_default; the lots themselves were saved
+  cratesSkipped?: number;
   auctions: {
     auctionId: string;
     transactions: { auctionTransactionId: string; status: 'CREATED' | 'ALREADY_SAVED' | 'DELETED' }[];
