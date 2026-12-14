@@ -160,6 +160,17 @@ export async function getCrateAuctionList(p_date: string) {
     return data;
 }
 
+// ISSUE rows linked to these auction lots (crate_transaction.auction_transaction_id)
+export async function getCratesByLots(ids: string[]) {
+    logger.debug('RPC: get_crates_by_auction_transactions', { count: ids.length });
+    const { data, error } = await supabase
+        .rpc('get_crates_by_auction_transactions', {
+            p_ids: ids
+        });
+    if (error) throw error;
+    return data;
+}
+
 export async function editCrateAuctionEntry(p_payload: EditCrateAuctionEntryRequest) {
     logger.debug('RPC: edit_crate_auction_entry', { id: p_payload.id, crateId: p_payload.crate_id });
     const { data, error } = await supabase

@@ -87,10 +87,18 @@ export async function editAuction(
   deviceId: string
 ) {
   const newPayload = dto.addAuctionDtos.map((a) => toRpcAuction(a, deviceId));
-  logger.debug('RPC: edit_auction_by_recreate2', { deleteCount: dto.deleteAuctionTransactionDto.auctionTransactionIds.length, addCount: newPayload.length });
+  const deleteCratesOf = dto.deleteCratesOfAuctionTransactionIds ?? [];
+  logger.debug('RPC: edit_auction_by_recreate2', {
+    deleteCount: dto.deleteAuctionTransactionDto.auctionTransactionIds.length,
+    addCount: newPayload.length,
+    deleteCratesOf: deleteCratesOf.length,
+  });
   const { data, error } = await supabase.rpc('edit_auction_by_recreate2', {
     auction_transaction_ids: dto.deleteAuctionTransactionDto.auctionTransactionIds,
     new_payload: newPayload,
+    // sent only when asked, so a stage without db/auction_edit_crates.sql
+    // (2-argument function) still takes edits that delete no crates
+    ...(deleteCratesOf.length ? { delete_crates_of: deleteCratesOf } : {}),
   });
 
   if (error) {
@@ -107,7 +115,8 @@ export async function editAuctionTransaction(
 ) {
   const modifiedDto = {
     p_auction_transaction_id: dto.auctionTransactionId,
-    p_bag: Number(dto.bag),
+    // a lot without bags stays without (Number(null) was 0)
+    p_bag: dto.bag == null ? null : Number(dto.bag),
     p_bag_wise_quantity: dto.bagWiseQuantity?.join(',') ?? '',
     p_chungi: Number(dto.chungi),
     p_new_vyapari_id: dto.vyapariId,
@@ -116,6 +125,9 @@ export async function editAuctionTransaction(
     // the replacement row's id, made by the app: a retried edit finds it
     // already saved and returns without moving money a second time
     p_new_auction_transaction_id: dto.newAuctionTransactionId ?? null,
+    // sent only with EDIT CRATES, so a stage still on the 8-argument function
+    // keeps taking edits without it
+    ...(dto.crates ? { p_crates: dto.crates } : {}),
   };
 
   logger.debug('RPC: edit_auction_transaction', { auctionTransactionId: dto.auctionTransactionId });

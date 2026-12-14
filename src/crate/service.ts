@@ -49,6 +49,10 @@ export async function getCrateAuctionList(p_date: string) {
   return await repo.getCrateAuctionList(p_date);
 }
 
+export async function getCratesByLots(ids: string[]) {
+  return await repo.getCratesByLots(ids);
+}
+
 export async function editCrateAuctionEntry(p_payload: EditCrateAuctionEntryRequest) {
   return await repo.editCrateAuctionEntry(p_payload);
 }

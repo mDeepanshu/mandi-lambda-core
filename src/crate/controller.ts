@@ -9,6 +9,7 @@ import {
   crateIssueBodySchema,
   crateLedgerQuerySchema,
   crateReturnBodySchema,
+  cratesByLotsQuerySchema,
   createCrateBodySchema,
   editCrateAuctionEntryBodySchema,
   editCrateEntryBodySchema,
@@ -145,6 +146,18 @@ export async function getCrateAuctionList(event: APIGatewayProxyEventV2) {
     return success(data);
   } catch (err) {
     return handleError(err, 'Get crate auction list error');
+  }
+}
+
+export async function getCratesByLots(event: APIGatewayProxyEventV2) {
+  try {
+    const { ids } = validateQuery(event, cratesByLotsQuerySchema);
+
+    logger.info('Get crates by auction lots', { count: ids.length });
+    const data = await service.getCratesByLots(ids);
+    return success(data);
+  } catch (err) {
+    return handleError(err, 'Get crates by auction lots error');
   }
 }
 

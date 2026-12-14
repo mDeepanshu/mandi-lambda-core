@@ -15,6 +15,15 @@ export const crateDateQuerySchema = z.object({
   p_date: dateString,
 });
 
+// GET /crate/by-lots?ids=<uuid>,<uuid>: auction lots (auction_transaction ids)
+// whose crates the auction edit dialog shows. Capped like one edit's lots.
+export const cratesByLotsQuerySchema = z.object({
+  ids: z
+    .string()
+    .transform((v) => v.split(',').map((s) => s.trim()).filter(Boolean))
+    .pipe(z.array(z.uuid()).min(1).max(200)),
+});
+
 export const crateLedgerQuerySchema = z.object({
   p_from_date: dateString,
   p_to_date: dateString,

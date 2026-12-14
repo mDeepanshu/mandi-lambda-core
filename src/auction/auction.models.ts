@@ -2,6 +2,8 @@ export interface AddAuctionTransactionDTO {
   // made by the app when the lot is entered; a lot already saved under this
   // id is skipped, so a retried POST cannot duplicate it
   auctionTransactionId?: string;
+  // edit-auction only: the lot this line re-creates; its crates follow the line
+  replacesAuctionTransactionId?: string;
   rate?: number | null;
   quantity?: number | null;
   bag?: number | null;
@@ -36,6 +38,8 @@ export interface DeleteAuctionTransactionDto {
 export interface EditAuctionDTO {
   deleteAuctionTransactionDto: DeleteAuctionTransactionDto;
   addAuctionDtos: AddAuctionDto[];
+  // deleted lots whose crates go too (the admin said so)
+  deleteCratesOfAuctionTransactionIds?: string[];
 }
 
 // auction_create_v2's answer: what this call inserted vs. found already saved
@@ -59,7 +63,9 @@ export interface EditAuctionTransactionDTO {
   vyapariId?: string;
   rate?: number;
   quantity?: number;
-  bag?: number;
+  bag?: number | null;
   chungi?: number;
   bagWiseQuantity?: number[];
+  // EDIT CRATES: replaces the lot's crates; left out, they move with the lot
+  crates?: { crate_id?: number | null; count: number }[];
 }
