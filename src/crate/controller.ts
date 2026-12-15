@@ -69,7 +69,7 @@ export async function editCrateEntry(event: APIGatewayProxyEventV2) {
   try {
     const body = validateBody(event, editCrateEntryBodySchema);
 
-    logger.info('Edit crate entry', { id: body.id, crates: body.crates });
+    logger.info('Edit crate entry', { id: body.id, vyapariId: body.vyapariId, crates: body.crates });
     const data = await service.editCrateEntry(body);
     return success(data);
   } catch (err) {

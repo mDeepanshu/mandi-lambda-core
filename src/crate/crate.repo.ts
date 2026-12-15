@@ -186,14 +186,15 @@ export async function editCrateAuctionEntry(p_payload: EditCrateAuctionEntryRequ
 
 export async function editCrateEntry(p_payload: EditCrateEntryRequest) {
     // Replaces this one entry with p_payload.crates (a split when there are
-    // several); no other row is touched — unlike editCrateSummary.
-    logger.debug('RPC: edit_crate_entry', { id: p_payload.id, lines: p_payload.crates.length });
+    // several), under p_payload.vyapariId if given; no other row is touched —
+    // unlike editCrateSummary.
+    logger.debug('RPC: edit_crate_entry', { id: p_payload.id, vyapariId: p_payload.vyapariId, lines: p_payload.crates.length });
     const { data, error } = await supabase
         .rpc('edit_crate_entry', {
             p_payload
         });
     if (error) {
-        if (error.code === '23503') throw badRequest('Crate entry or crate not found', error.message);
+        if (error.code === '23503') throw badRequest('Crate entry, crate or vyapari not found', error.message);
         throw error;
     }
     return data;

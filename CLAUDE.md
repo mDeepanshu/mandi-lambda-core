@@ -167,11 +167,18 @@ entry's time and auction link) or deleted by `id` (`PUT /crate/entry`). Do not
 reintroduce aggregation/upserts. `PUT /crate/summary` and `PUT /crate/vasuli`
 are day-total setters that collapse a type's manual rows into one — never use
 them to edit a single entry.
-- `id` bigint PK (identity, unique), `vyapari_id` → party, `crate_id` → crate
+- `id` bigint PK (identity, unique), `crate_id` → crate
+- `vyapari_id` → party — who **has the crates**, not always who the lot is
+  billed to: sales to cash buyers are billed to internal accounts ("N" = nagdi,
+  e.g. SHAHID N), and `PUT /crate/entry` with `vyapariId` gives the crates to the
+  vyapari who took them. No money is computed from crate rows. A later edit of
+  the lot moves its crates to the lot's new vyapari only if they were with the
+  old one; crates moved by hand stay (`db/crate_entry_vyapari.sql`).
 - `crate_count` smallint (ISSUE positive, RETURN negative), `parent_id` text (auction_id; null = manual), `date` date
 - `auction_transaction_id` uuid — the auction line the crates came with (sent as
-  `buyItems[].crates` in `POST /auction`). **No foreign key on purpose:** auction
-  edits and deletes don't touch crate rows, which keep the old (stale) line id.
+  `buyItems[].crates` in `POST /auction`). Auction edits carry the crate rows
+  over to the line's new id. **No foreign key on purpose:** a deleted line's
+  crate rows keep the old (stale) id unless the edit asks to delete them too.
 - `txn_type` varchar — `ISSUE | RETURN` (default `'ISSUE'`)
 - `created_at` timestamptz (default `now()`) — when the entry was made; day-total edits keep the earliest
 
